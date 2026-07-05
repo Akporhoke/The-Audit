@@ -296,6 +296,7 @@ function displayResults(statusEl, summaryEl, resultsEl) {
 
   if (summaryCards) {
     const sb = window.scoreBreakdown;
+    const totalIsGold = sb && sb.G >= 9;
     const scoreRow = sb ? `
       <div class="score-breakdown-row">
         <span class="sb-item">Base <strong>${sb.B.toFixed(2)}</strong></span>
@@ -306,7 +307,7 @@ function displayResults(statusEl, summaryEl, resultsEl) {
         <span class="sb-sep">+</span>
         <span class="sb-item">Transfer adjust <strong class="${sb.Rt > 0 ? 'sb-pos' : sb.Rt < 0 ? 'sb-neg' : 'sb-zero'}">${sb.Rt >= 0 ? '+' : ''}${sb.Rt.toFixed(2)}</strong></span>
         <span class="sb-arrow">→</span>
-        <span class="sb-item sb-total">Score <strong>${sb.G.toFixed(1)}</strong></span>
+        <span class="sb-item sb-total">Score <strong class="${totalIsGold ? 'score-gold' : ''}">${sb.G.toFixed(1)}</strong></span>
       </div>` : '';
     summaryEl.innerHTML = `<div class="summary-row">${summaryCards}</div>`;
     const sbContainer = document.getElementById('scoreBreakdownRow');
@@ -358,7 +359,7 @@ function displayResults(statusEl, summaryEl, resultsEl) {
   }
 }
 
-// ── Score breakdown styles ────────────────────────────────────────────────
+// ── Score breakdown + gold shimmer styles ─────────────────────────────────
 (function() {
   if (document.getElementById('sb-styles')) return;
   const s = document.createElement('style');
@@ -378,6 +379,89 @@ function displayResults(statusEl, summaryEl, resultsEl) {
     .sb-sep  { color:#334155; }
     .sb-arrow { color:#475569; font-size:1rem; }
     .sb-total strong { font-size:1rem; color:#E0B840 !important; }
+
+    /* ── Sparkling 3D gold text, used on the main score + top breakdown total ── */
+    #saved.score-gold, .score-gold {
+      background: linear-gradient(180deg, #fff6d5 0%, #f6d365 35%, #d4a017 60%, #8a5a00 100%) !important;
+      -webkit-background-clip: text !important;
+      background-clip: text !important;
+      -webkit-text-fill-color: transparent !important;
+      color: transparent !important;
+      text-shadow:
+        0 1px 0 #ffe9a8,
+        0 2px 0 #e8c358,
+        0 3px 0 #c9a039,
+        0 4px 1px rgba(0,0,0,.35),
+        0 0 18px rgba(255, 215, 100, 0.45);
+      animation: score-shimmer 3.5s ease-in-out infinite;
+    }
+    @keyframes score-shimmer {
+      0%, 100% { filter: drop-shadow(0 0 4px rgba(255,215,0,0.3)) brightness(1); }
+      50%      { filter: drop-shadow(0 0 12px rgba(255,225,140,0.55)) brightness(1.12); }
+    }
+
+    /* ── 3D red text, mirrors .score-gold for low scores ── */
+    #saved.score-red, .score-red {
+      background: linear-gradient(180deg, #ffffff 0%, #ff3b3b 30%, #ff0000 55%, #8a0000 100%) !important;
+      -webkit-background-clip: text !important;
+      background-clip: text !important;
+      -webkit-text-fill-color: transparent !important;
+      color: transparent !important;
+      text-shadow:
+        0 1px 0 #ff9a9a,
+        0 2px 0 #ff4d4d,
+        0 3px 0 #cc0000,
+        0 4px 1px rgba(0,0,0,.4),
+        0 0 10px rgba(255,0,0,0.9),
+        0 0 26px rgba(255,0,0,0.75),
+        0 0 45px rgba(255,0,0,0.5);
+      animation: score-shimmer-red 1.2s ease-in-out infinite;
+    }
+    @keyframes score-shimmer-red {
+      0%, 100% { filter: drop-shadow(0 0 8px rgba(255,0,0,0.55)) brightness(1); }
+      50%      { filter: drop-shadow(0 0 26px rgba(255,40,40,0.95)) brightness(1.25); }
+    }
+
+    /* ── 3D circle glow, layered on top of the existing conic-gradient background ── */
+    #circle {
+      transition: box-shadow 0.4s ease, filter 0.4s ease;
+    }
+    .circle-glow-gold {
+      box-shadow:
+        inset 0 3px 6px rgba(255,255,255,0.35),
+        inset 0 -6px 10px rgba(120,80,0,0.45),
+        0 0 0 2px rgba(224,184,64,0.5),
+        0 6px 16px rgba(0,0,0,0.45);
+      animation: circle-glow-gold 3s ease-in-out infinite;
+    }
+    @keyframes circle-glow-gold {
+      0%, 100% { filter: drop-shadow(0 0 6px rgba(255,215,0,0.35)) brightness(1); }
+      50%      { filter: drop-shadow(0 0 18px rgba(255,225,140,0.6)) brightness(1.12); }
+    }
+    .circle-glow-green {
+      box-shadow:
+        inset 0 3px 6px rgba(200,255,200,0.35),
+        inset 0 -6px 10px rgba(0,60,0,0.45),
+        0 0 0 2px rgba(57,255,20,0.5),
+        0 6px 16px rgba(0,0,0,0.45);
+      animation: circle-glow-green 3s ease-in-out infinite;
+    }
+    @keyframes circle-glow-green {
+      0%, 100% { filter: drop-shadow(0 0 6px rgba(57,255,20,0.3)) brightness(1); }
+      50%      { filter: drop-shadow(0 0 18px rgba(120,255,120,0.55)) brightness(1.1); }
+    }
+    .circle-glow-red {
+      box-shadow:
+        inset 0 3px 6px rgba(255,200,200,0.3),
+        inset 0 -6px 10px rgba(60,0,0,0.45),
+        0 0 0 2px rgba(255,0,0,0.7),
+        0 6px 16px rgba(0,0,0,0.45);
+      animation: circle-glow-red 1s ease-in-out infinite;
+    }
+    @keyframes circle-glow-red {
+      0%, 100% { filter: drop-shadow(0 0 8px rgba(255,0,0,0.45)) brightness(1); }
+      50%      { filter: drop-shadow(0 0 30px rgba(255,20,20,0.9)) brightness(1.2); }
+    }
   `;
   document.head.appendChild(s);
 })();
@@ -439,14 +523,22 @@ function applyScoreColor(greyStart, circle) {
 
   if (!text || isNaN(scoreV)) { text.style.color = 'white'; return; }
 
+  text.classList.remove('score-gold', 'score-red');
+  circle.classList.remove('circle-glow-gold', 'circle-glow-green', 'circle-glow-red');
+
   if (scoreV >= 9) {
-    text.style.color = '#E0B840';
+    text.style.color = '';               // let .score-gold control the color/gradient
+    text.classList.add('score-gold');
+    circle.classList.add('circle-glow-gold');
     circle.style.background = `conic-gradient(#39FF14 0deg 180deg, #E0B840 180deg ${greyStart}deg, #C4BCB0 ${greyStart}deg 360deg)`;
   } else if (scoreV >= 6) {
     text.style.color = 'green';
+    circle.classList.add('circle-glow-green');
     circle.style.background = `conic-gradient(#39FF14 0deg 180deg, #39FF14 180deg ${greyStart}deg, #C4BCB0 ${greyStart}deg 360deg)`;
   } else {
-    text.style.color = 'red';
+    text.style.color = '';               // let .score-red control the color/gradient
+    text.classList.add('score-red');
+    circle.classList.add('circle-glow-red');
     circle.style.background = `conic-gradient(#39FF14 0deg 180deg, #FF0000 180deg ${greyStart}deg, #C4BCB0 ${greyStart}deg 360deg)`;
   }
 }

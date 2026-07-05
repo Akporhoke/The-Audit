@@ -133,16 +133,19 @@
     <p>Each category gets its own bar, total, and transaction list, so you can drill down into exactly which transactions are driving your score.</p>
   </section>
 
-  <div class="ad-square-wrap" style="display:flex;justify-content:center;margin:32px 0;">
-    <ins class="adsbygoogle"
-         style="display:block"
-         data-ad-client="ca-pub-5537297145504802"
-         data-ad-slot="YOUR_SLOT_ID_HERE"
-         data-ad-format="rectangle"
-         data-full-width-responsive="false"></ins>
-    <script>
-         (adsbygoogle = window.adsbygoogle || []).push({});
-    </script>
+ <div class="ad-square-wrap" style="display:flex;justify-content:center;margin:32px 0;">
+  <ins class="adsbygoogle"
+       style="display:inline-block;width:300px;height:250px"
+       data-ad-client="ca-pub-5537297145504802"
+       data-ad-slot="YOUR_AD_SLOT_ID"></ins>
+</div>
+
+<script>
+  const adEl = document.querySelector('.ad-square-wrap .adsbygoogle');
+  if (adEl && adEl.offsetWidth > 0) {
+    (adsbygoogle = window.adsbygoogle || []).push({});
+  }
+</script>
   </div>
 
   <section id="why-it-matters" class="content-block">
