@@ -51,12 +51,17 @@ window.renderCategoryBreakdown = function(rawPageTexts) {
     const grandDebit = totalDebit ?? parsedTotalOut;
     const grandCredit = totalCredit ?? parsedTotalIn;
     
-    // ── NEW: natural-language summary paragraph ─────────────────────────
+    // ── Natural-language summary paragraph ──────────────────────────────
     const summaryText = window.generateAccountSummary ?
       window.generateAccountSummary({ name, totalCredit: grandCredit, totalDebit: grandDebit, summary }) :
       '';
     const summaryHtml = summaryText ?
       `<p class="cb-summary">${summaryText}</p>` :
+      '';
+    
+    // ── "Most sent to" card (from top-recipients.js) ────────────────────
+    const recipientsHtml = window.topRecipientsHTML ?
+      window.topRecipientsHTML(account) :
       '';
     
     html += `
@@ -70,6 +75,7 @@ window.renderCategoryBreakdown = function(rawPageTexts) {
         </div>
         ${summaryHtml}
         ${warningHtml}
+        ${recipientsHtml}
         <div class="cb-list">
     `;
     

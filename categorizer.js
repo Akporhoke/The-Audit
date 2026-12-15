@@ -34,6 +34,21 @@ window.txCategorise = function(description, debit, credit) {
   return 'Other';
 };
 
+// ── NEW: normalise any date string to "YYYY-MM-DD" (or null) ──────────────
+// Handles "2026-03-14T10: 05: 33" (Moniepoint) and "14 Mar 2026" (OPay).
+function toIsoDate(raw) {
+  if (!raw) return null;
+  let m = raw.match(/(\d{4})-(\d{2})-(\d{2})/);
+  if (m) return `${m[1]}-${m[2]}-${m[3]}`;
+  m = raw.match(/(\d{1,2})\s+([A-Za-z]{3})[a-z]*\s+(\d{4})/);
+  if (m) {
+    const mi = ['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec']
+      .indexOf(m[2].toLowerCase());
+    if (mi >= 0) return `${m[3]}-${String(mi + 1).padStart(2, '0')}-${m[1].padStart(2, '0')}`;
+  }
+  return null;
+}
+
 // ── Find the nearest printed summary block before a given position ───────
 // OPay-style: "Credit Count N Total Credit ₦X ... Debit Count N Total
 // Debit ₦Y ... [Wallet|Savings] Account"
@@ -138,7 +153,11 @@ function parseOpayRows(rawText) {
       credit = parseFloat(creditRaw.replace(/,/g, ''));
     }
 
-    transactions.push({ description: desc, debit, credit, category: window.txCategorise(desc, debit, credit) });
+    transactions.push({
+      description: desc, debit, credit,
+      date: toIsoDate(m[1]),
+      category: window.txCategorise(desc, debit, credit),
+    });
   }
   return transactions;
 }
@@ -199,7 +218,11 @@ function parseGenericRows(rawText) {
       }
     } else continue;
 
-    transactions.push({ description: desc, debit, credit, category: window.txCategorise(desc, debit, credit) });
+    transactions.push({
+      description: desc, debit, credit,
+      date: toIsoDate(parts[i]),
+      category: window.txCategorise(desc, debit, credit),
+    });
   }
 
   datePattern.lastIndex = 0;
@@ -226,6 +249,10 @@ function parseMoniepointRows(rawText) {
     const descText = cleanText.slice(cursor, m.index).trim();
     cursor = m.index + m[0].length;
 
+    // NEW: grab the date before the prefix is stripped off the description
+    const dm   = descText.match(/(\d{4}-\d{2}-\d{2})T/);
+    const date = dm ? dm[1] : null;
+
     let desc = descText
       .replace(/^\d{4}-\d{2}-\d{2}T\d{2}:\s*\d{2}:\s*\d{2}\s*/i, '')
       .trim();
@@ -237,7 +264,10 @@ function parseMoniepointRows(rawText) {
     const debit  = debitRaw  === '--' ? 0 : parseFloat(debitRaw.replace(/,/g, ''));
     const credit = creditRaw === '--' ? 0 : parseFloat(creditRaw.replace(/,/g, ''));
 
-    transactions.push({ description: desc, debit, credit, category: window.txCategorise(desc, debit, credit) });
+    transactions.push({
+      description: desc, debit, credit, date,
+      category: window.txCategorise(desc, debit, credit),
+    });
   }
 
   return transactions;
@@ -276,7 +306,7 @@ window.txFmt = function(n) {
   return (n || 0).toLocaleString('en-NG', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 };
 
-// ── NEW: natural-language account summary ─────────────────────────────────
+// ── Natural-language account summary ──────────────────────────────────────
 // Builds a few sentences of real, data-driven prose from an account's
 // totals and category summary — gives the results page actual readable
 // content instead of just numbers and bars.

@@ -1,0 +1,428 @@
+/* ═══════════════════════════════════════════════════════════════════════
+   theme.css — The Audit
+   Light by default (cream paper, brown ink, gold used only as thin rules),
+   a warm dark version automatically when the device is set to dark.
+   There is no toggle: the system decides.
+   Load LAST. Selectors start with "html body" so they beat the styles that
+   scanner.js, category-breakdown.js, top-recipients.js and budget.js inject.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+:root {
+  color-scheme: light dark;
+  --sans:  'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+  --serif: Georgia, 'Iowan Old Style', 'Times New Roman', serif;
+
+  /* paper + ink (your original cream and browns) */
+  --paper:#FFFFF0;  --card:#FFFFFF;  --card-2:#F7F2DC;
+  --rule:#E6DCC0;   --rule-strong:#CDBF98;
+  --ink:#33261A;    --ink-2:#6A5644;  --ink-3:#7F6A55;
+  --brown:#9B6B43;  --gold:#E0B840;
+  --navy:#1E293B;   --navy-ink:#F4EFDD;
+
+  /* buttons */
+  --btn:#1E293B;  --btn-ink:#FFFFF0;  --btn-hover:#2C365A;
+
+  /* money: in / out */
+  --in:#25794A;   --out:#B3261E;
+  --in-soft:rgba(37,121,74,.12);   --out-soft:rgba(179,38,30,.10);
+
+  /* warning */
+  --warn-bg:#FBF0CC;  --warn-ink:#6E4A05;  --warn-rule:#E0B840;
+
+  /* score dial (original beige track + navy centre) */
+  --ring-in:#2E9E5B;  --ring-out:#C8392F;  --ring-track:#C4BCB0;
+  --dial:#2C365A;     --dial-ink:#FFFFF0;  --dial-muted:#B9B6C4;
+  --score-good:#8FD8A8;  --score-mid:#E0B840;  --score-low:#FF9187;
+
+  --scrim:rgba(40,28,12,.45);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper:#15120E;  --card:#1D1913;  --card-2:#26211A;
+    --rule:#3A3228;   --rule-strong:#4D4234;
+    --ink:#F0E7D2;    --ink-2:#BDAF98;  --ink-3:#968A76;
+    --brown:#C9966B;  --gold:#E0B840;
+    --navy:#0D0B08;   --navy-ink:#F0E7D2;
+
+    --btn:#E0B840;  --btn-ink:#2B1D10;  --btn-hover:#EBC85F;
+
+    --in:#5FC38A;   --out:#F07A70;
+    --in-soft:rgba(95,195,138,.14);  --out-soft:rgba(240,122,112,.14);
+
+    --warn-bg:#2E2410;  --warn-ink:#F0C96A;  --warn-rule:#8A6A12;
+
+    --ring-in:#3FAE6D;  --ring-out:#D8564B;  --ring-track:#3A3228;
+
+    --scrim:rgba(0,0,0,.65);
+  }
+}
+
+/* Respect "Reduce Motion": the low-score pulse becomes a static colour */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* ── Base ───────────────────────────────────────────────────────────────── */
+html body { background:var(--paper); color:var(--ink); padding:0; font-family:var(--sans); }
+html body * { font-family:var(--sans); }
+html body h1, html body h2, html body h3 { font-family:var(--serif); color:var(--ink); }
+html body #body {
+  max-width:760px; margin:0 auto; min-height:100vh;
+  padding:0 16px calc(96px + env(safe-area-inset-bottom));
+}
+
+/* ── Header band (original navy + gold icon) ────────────────────────────── */
+html body header#intro {
+  background:var(--navy); color:var(--navy-ink); border:none; border-radius:6px;
+  box-shadow:none; margin-top:12px; padding:1.1rem 1rem;
+}
+html body header#intro::before { display:none; }
+html body header#intro #main i {
+  color:var(--gold); background:none; box-shadow:none; padding:0; font-size:1.6rem;
+}
+html body header#intro #main h1,
+html body #ad #ad-text h1,
+html body .content-block h2,
+html body footer#footer p {
+  background:none; -webkit-background-clip:border-box; background-clip:border-box;
+  -webkit-text-fill-color:currentColor; animation:none; text-shadow:none;
+}
+html body header#intro #main h1 {
+  color:var(--navy-ink); font-family:var(--serif); font-size:1.4rem; font-weight:700; letter-spacing:.2em;
+}
+
+/* ── Tagline: a plain label, not a pill ─────────────────────────────────── */
+html body #sub {
+  display:block; width:fit-content; min-width:0; margin:20px auto;
+  background:none; box-shadow:none; animation:none; border-radius:0;
+  color:var(--ink-2); font-size:.72rem; font-weight:600; letter-spacing:.2em;
+  padding:0 0 6px; border-bottom:2px solid var(--gold);
+}
+html body #sub:hover { transform:none; background:none; box-shadow:none; }
+
+/* ── Intro card ─────────────────────────────────────────────────────────── */
+html body #ad {
+  background:var(--card); border:1px solid var(--rule); box-shadow:none; border-radius:6px;
+  padding:1.25rem; margin:1.25rem 0; grid-template-columns:1fr;
+}
+html body #ad #ad-text { text-align:center; }
+html body #ad #ad-text h1 { color:var(--ink); font-size:1.05rem; letter-spacing:.16em; margin:0; }
+html body #ad #image-detail { flex-direction:column; align-items:center; }
+html body #ad #image-detail #mini-card {
+  background:none; border:none; border-top:1px solid var(--rule); border-radius:0;
+  box-shadow:none; max-width:100%; padding:1rem 0 0;
+}
+html body #ad #image-detail #mini-card p {
+  color:var(--ink-2); font-family:var(--serif); font-style:italic; margin:0;
+}
+html body #ad #image-detail #mini-card #red-circle { display:none; }
+html body #ad #image-detail #ad-image { box-shadow:none; border:1px solid var(--rule); border-radius:4px; }
+
+/* ── Score dial ─────────────────────────────────────────────────────────── */
+html body #circle-wrap { display:flex; justify-content:center; padding:1.5rem 0; }
+html body #circle {
+  display:flex; align-items:center; justify-content:center; flex-shrink:0;
+  width:min(23rem,88vw); height:min(23rem,88vw);
+  background:var(--ring-track); border:none; filter:none; box-shadow:none;
+}
+html body #inner-circle {
+  width:86%; height:86%; background:var(--dial); border:none;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+}
+html body #inner-circle p {
+  color:var(--dial-muted); font-size:.72rem; font-weight:600; letter-spacing:.18em; text-transform:uppercase;
+}
+html body #saved {
+  font-family:var(--serif); font-weight:700; color:var(--dial-ink);
+  font-size:clamp(3rem,16vw,5rem); font-variant-numeric:tabular-nums;
+}
+html body #saved:hover { font-size:clamp(3rem,16vw,5rem); }
+html body #saved.s-good     { color:var(--score-good); }
+html body #saved.s-mid      { color:var(--score-mid); }
+html body #saved.s-low      { color:var(--score-low); }
+html body #saved.s-critical { color:var(--score-low); animation:scorePulse 1.3s ease-in-out infinite; }
+html body #circle.pulse     { animation:ringPulse 1.6s ease-out infinite; }
+
+@keyframes scorePulse {
+  0%, 100% { opacity:1;   transform:scale(1); }
+  50%      { opacity:.55; transform:scale(1.07); }
+}
+@keyframes ringPulse {
+  0%   { box-shadow:0 0 0 0    rgba(200,57,47,.5); }
+  70%  { box-shadow:0 0 0 22px rgba(200,57,47,0); }
+  100% { box-shadow:0 0 0 0    rgba(200,57,47,0); }
+}
+
+/* safety net if the old glow/gold classes are ever applied again */
+html body #saved.score-gold, html body #saved.score-red,
+html body .score-gold, html body .score-red {
+  background:none !important; -webkit-text-fill-color:currentColor !important;
+  text-shadow:none !important; animation:none !important; filter:none !important;
+}
+html body .circle-glow-gold, html body .circle-glow-green, html body .circle-glow-red {
+  animation:none !important; filter:none !important; box-shadow:none !important;
+}
+
+/* ── Score breakdown line ───────────────────────────────────────────────── */
+html body .score-breakdown-row {
+  background:var(--card); border:1px solid var(--rule); border-radius:6px; color:var(--ink-2);
+}
+html body .sb-item strong { color:var(--ink); }
+html body .sb-pos  { color:var(--in)  !important; }
+html body .sb-neg  { color:var(--out) !important; }
+html body .sb-zero { color:var(--ink-3) !important; }
+html body .sb-sep, html body .sb-arrow { color:var(--rule-strong); }
+html body .sb-total strong { color:var(--ink) !important; font-family:var(--serif); font-size:1.1rem; }
+
+/* ── Category breakdown ─────────────────────────────────────────────────── */
+html body .cb-account + .cb-account { border-top-color:var(--rule); }
+html body .cb-title { color:var(--ink); font-family:var(--serif); font-size:1.1rem; }
+html body .cb-grand-item { color:var(--ink-2); }
+html body .cb-debit strong  { color:var(--out); }
+html body .cb-credit strong { color:var(--in); }
+html body .cb-summary {
+  background:none; border:none; border-top:1px solid var(--rule); border-bottom:1px solid var(--rule);
+  border-radius:0; padding:12px 0; color:var(--ink-2); font-size:.9rem; line-height:1.65;
+}
+html body .cb-warning { background:var(--warn-bg); border:1px solid var(--warn-rule); border-radius:6px; }
+html body .cb-warning-icon { display:none; }
+html body .cb-warning-text, html body .cb-warning-text ul { color:var(--warn-ink); }
+html body .cb-warning-text strong { color:var(--warn-ink); }
+html body .cb-row { background:var(--card); border:1px solid var(--rule); border-radius:6px; }
+html body .cb-row:hover { background:var(--card-2); }
+html body .cb-name { color:var(--ink); }
+html body .cb-count { color:var(--ink-3); }
+html body .cb-amount-out { color:var(--out); }
+html body .cb-amount-in  { color:var(--in); }
+html body .cb-cat-desc { color:var(--ink-2); }
+html body .cb-bar-track { background:var(--rule); }
+/* neutral by default; colour only where it carries meaning */
+html body .cb-row .cb-dot, html body .cb-row .cb-bar-fill { background:var(--ink-3) !important; }
+html body .cb-row[data-key$="-Transfers-Out"] .cb-dot,
+html body .cb-row[data-key$="-Transfers-Out"] .cb-bar-fill { background:var(--out) !important; }
+html body .cb-row[data-key$="-Transfers-In"] .cb-dot,
+html body .cb-row[data-key$="-Transfers-In"] .cb-bar-fill { background:var(--in) !important; }
+html body .cb-row[data-key$="-Savings-Investment"] .cb-dot,
+html body .cb-row[data-key$="-Savings-Investment"] .cb-bar-fill { background:var(--gold) !important; }
+html body .cb-items { border-top-color:var(--rule); }
+html body .cb-item { color:var(--ink-2); }
+html body .cb-item-debit  { color:var(--out); }
+html body .cb-item-credit { color:var(--in); }
+
+/* ── Recipients card ────────────────────────────────────────────────────── */
+html body .tr-block {
+  --tr-accent:var(--out); --tr-soft:var(--out-soft); --tr-text:var(--out); --tr-chip:var(--out-soft);
+  background:var(--card); border:1px solid var(--rule); border-left:1px solid var(--rule); border-radius:6px;
+}
+html body .tr-block[data-dir="in"] {
+  --tr-accent:var(--in); --tr-soft:var(--in-soft); --tr-text:var(--in); --tr-chip:var(--in-soft);
+}
+html body .tr-tab { color:var(--ink-3); font-family:var(--serif); }
+html body .tr-tab.tr-active { color:var(--ink); border-bottom-color:var(--gold); }
+html body .tr-toggle { background:var(--card-2); color:var(--ink-2); border:1px solid var(--rule); border-radius:4px; }
+html body .tr-toggle.tr-active { background:var(--btn); color:var(--btn-ink); border-color:var(--btn); }
+html body .tr-range { color:var(--ink-3); }
+html body .tr-row { border-top-color:var(--rule); }
+html body .tr-name { color:var(--ink); }
+html body .tr-bank { background:var(--card-2); border:1px solid var(--rule); color:var(--ink-2); border-radius:3px; }
+html body .tr-meta { color:var(--ink-2); font-variant-numeric:tabular-nums; }
+html body .tr-meta strong { color:var(--tr-text); }
+html body .tr-sub { color:var(--ink-3); }
+html body .tr-bar-track { background:var(--rule); }
+html body .tr-note, html body .tr-empty { color:var(--ink-3); }
+
+/* ── Raw scan cards (debug snippets): hidden ────────────────────────────── */
+html body #results { display:none !important; }
+
+/* ── Upload area ────────────────────────────────────────────────────────── */
+html body .container h1 { font-size:1.3rem; letter-spacing:.02em; }
+html body .subtitle, html body .subtitle strong { color:var(--ink-2); font-weight:500; }
+html body .upload-box { background:var(--card); border:1.5px dashed var(--rule-strong); border-radius:6px; }
+html body .upload-box:hover { border-color:var(--brown); }
+html body #uploadLabel { color:var(--ink); }
+html body .statement-help {
+  background:none; border:1px solid var(--rule-strong); border-radius:6px; color:var(--ink);
+  font-weight:600; transform:none;
+}
+html body .statement-help:hover, html body .statement-help:focus-visible {
+  background:var(--card-2); color:var(--ink); transform:none;
+}
+html body .status.info    { background:var(--card-2);  color:var(--ink-2); }
+html body .status.success { background:var(--in-soft);  color:var(--in); }
+html body .status.error   { background:var(--out-soft); color:var(--out); }
+html body .summary-card {
+  background:var(--card); border:1px solid var(--rule); border-top:2px solid var(--ink);
+  border-radius:6px; box-shadow:none;
+}
+html body .summary-label  { color:var(--ink-3); }
+html body .summary-amount { color:var(--ink); font-family:var(--serif); font-variant-numeric:tabular-nums; }
+
+/* ── Explainer sections: ruled, not boxed ───────────────────────────────── */
+html body .content-block {
+  background:none; border:none; border-top:1px solid var(--rule); border-radius:0;
+  box-shadow:none; margin:0; padding:1.6rem 0;
+}
+html body .content-block h2 { color:var(--ink); font-size:1.2rem; }
+html body .content-block h2::after {
+  content:''; display:block; width:28px; height:2px; background:var(--gold); margin-top:8px;
+}
+html body .content-block p,
+html body .content-block ol li,
+html body .content-block ul li { color:var(--ink-2); }
+html body .content-block ol li strong,
+html body .content-block ul li strong,
+html body #sample-breakdown p strong { color:var(--ink); }
+html body #how-it-works ol li::before {
+  background:none; border:1px solid var(--rule-strong); color:var(--ink);
+  box-shadow:none; font-family:var(--serif);
+}
+html body #what-we-measure ul li::before,
+html body #categories-explainer ul li::before,
+html body #sample-breakdown ul li::before { background:var(--gold); width:6px; height:6px; top:.65rem; }
+html body #faq .faq-item { background:var(--card); border:1px solid var(--rule); border-radius:6px; }
+html body #faq h3 { color:var(--ink); font-family:var(--sans); }
+html body #faq .faq-item p { color:var(--ink-2); }
+
+/* ── Footer ─────────────────────────────────────────────────────────────── */
+html body footer#footer {
+  background:var(--navy); border:none; border-radius:6px; margin-top:2rem;
+}
+html body footer#footer .footer-links { flex-wrap:wrap; }
+html body footer#footer .footer-links a { color:rgba(244,239,221,.72); }
+html body footer#footer .footer-links a:hover { color:var(--gold); }
+html body footer#footer p { color:rgba(244,239,221,.55); font-size:.78rem; letter-spacing:.04em; }
+html body footer#footer .footer-glow { display:none; }
+
+/* ── "Guess the score" overlay (guess.css) ──────────────────────────────── */
+html body #G-scoreB { background:var(--paper); }
+html body #G-score { background:var(--card); border:1px solid var(--rule); border-radius:8px; color:var(--ink); }
+html body #G-score h1 { color:var(--ink); font-size:1.1rem; letter-spacing:.14em; }
+html body #cancel-btn { color:var(--ink-2); }
+html body .selector-container { background:var(--card-2); border:1px solid var(--rule); border-radius:6px; box-shadow:none; }
+html body .number-display { color:var(--ink); text-shadow:none; font-family:var(--serif); }
+html body .arrow-btn { background:var(--card); color:var(--ink); border:1px solid var(--rule-strong); border-radius:4px; }
+html body .arrow-btn:hover { background:var(--rule); }
+html body #return-home {
+  background:var(--btn); color:var(--btn-ink); animation:none; box-shadow:none;
+  border-radius:6px; font-size:.8rem; letter-spacing:.14em; padding:12px 36px;
+}
+html body #return-home:hover { transform:none; background:var(--btn-hover); box-shadow:none; }
+html body #prediction {
+  background:var(--navy); color:var(--gold); border-radius:6px; box-shadow:none; font-family:var(--serif);
+}
+html body #questionnaire {
+  background:var(--card); color:var(--ink); border:1px solid var(--rule); box-shadow:none; animation:none; border-radius:6px;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   Budget bar, panels and quiz (markup + class names come from budget.js)
+   ═══════════════════════════════════════════════════════════════════════ */
+
+/* floating pills → one docked bottom bar, two equal buttons */
+html body:has(#budgetFloat)::after,
+html body:has(#planFloat)::after {
+  content:''; position:fixed; left:0; right:0; bottom:0;
+  height:calc(68px + env(safe-area-inset-bottom));
+  background:var(--card); border-top:1px solid var(--rule);
+  z-index:998; pointer-events:none;
+}
+html body .budget-float, html body .plan-float {
+  position:fixed; top:auto; bottom:calc(12px + env(safe-area-inset-bottom)); z-index:999;
+  min-height:44px; padding:8px 10px; justify-content:center; text-align:center;
+  border-radius:6px; font-size:.78rem; font-weight:600; line-height:1.2;
+  background:var(--card-2); color:var(--ink); border:1px solid var(--rule-strong);
+  box-shadow:none; animation:none; filter:none;
+}
+html body .bf-icon { display:none; }
+html body .plan-float   { left:12px; right:calc(50% + 4px); background:var(--btn); color:var(--btn-ink); border-color:var(--btn); }
+html body .budget-float { left:calc(50% + 4px); right:12px; }
+html body .budget-float.healthy {
+  background:var(--card-2); color:var(--ink); border:1px solid var(--rule-strong); box-shadow:none; animation:none;
+}
+html body .budget-float.healthy:hover { background:var(--rule); box-shadow:none; transform:none; }
+html body .plan-float:hover { background:var(--btn-hover); box-shadow:none; transform:none; }
+html body .budget-float.overspent {
+  background:var(--out-soft); color:var(--out); border:1px solid var(--out); box-shadow:none; animation:none;
+}
+
+/* dim the page behind an open panel */
+html body:has(#planPanel)::before,
+html body:has(#budgetPanel)::before {
+  content:''; position:fixed; inset:0; background:var(--scrim); z-index:1000;
+}
+
+/* panels */
+html body #budgetPanel, html body #planPanel {
+  top:64px; left:0; right:0; margin:0 auto; width:min(420px, calc(100vw - 32px));
+  background:var(--card); border:1px solid var(--rule-strong); border-radius:8px;
+  box-shadow:0 12px 32px rgba(0,0,0,.2);
+}
+html body #planPanel:not(.plan-panel-insights) {
+  background:var(--card) !important; background-size:auto !important;
+  animation:bpSlideUp .22s ease-out !important;
+}
+html body .bp-header,
+html body #planPanel:not(.plan-panel-insights) .bp-header {
+  background:var(--navy) !important; backdrop-filter:none; color:var(--navy-ink);
+  border-bottom:none; font-family:var(--serif); font-size:.95rem; letter-spacing:.02em;
+}
+html body .bp-close { color:rgba(244,239,221,.6); }
+html body .bp-close:hover { color:var(--gold); }
+html body .bp-icon { display:none; }
+html body .bp-row { background:var(--paper); border:1px solid var(--rule); border-radius:6px; }
+html body .bp-row.bp-over { border-color:var(--out); }
+html body .bp-label { color:var(--ink); }
+html body .bp-actual-line { color:var(--ink-3); }
+html body .bp-actual-line strong { color:var(--ink-2); }
+html body .bp-over-badge { color:var(--out); background:var(--out-soft); border-radius:3px; }
+html body .bp-bar-track { background:var(--rule); }
+html body .bp-bar-fill[style*="#EF4444"] { background:var(--out)  !important; }
+html body .bp-bar-fill[style*="#F59E0B"] { background:var(--gold) !important; }
+html body .bp-bar-fill[style*="#22C55E"] { background:var(--in)   !important; }
+html body .bp-naira { color:var(--ink-3); }
+html body .bp-input { background:var(--card); border:1px solid var(--rule-strong); border-radius:4px; color:var(--ink); }
+html body .bp-input:focus { border-color:var(--ink); }
+html body .bp-save { background:var(--btn); color:var(--btn-ink); border-radius:6px; }
+html body .bp-save:hover, html body .bp-save:active { background:var(--btn-hover); }
+
+/* quiz */
+html body #planPanel:not(.plan-panel-insights) .plan-question {
+  color:var(--ink) !important; text-shadow:none; font-family:var(--serif); font-size:1rem; line-height:1.45;
+}
+html body #planPanel:not(.plan-panel-insights) .plan-quiz-opt {
+  background:var(--paper) !important; border:1px solid var(--rule-strong) !important; border-radius:6px;
+}
+html body #planPanel:not(.plan-panel-insights) .plan-quiz-opt:hover,
+html body #planPanel:not(.plan-panel-insights) .plan-quiz-opt:active {
+  background:var(--card-2) !important; border-color:var(--ink) !important;
+}
+html body #planPanel:not(.plan-panel-insights) .plan-progress-track { background:var(--rule) !important; }
+html body .plan-progress-fill { background:var(--gold); }
+html body #planPanel:not(.plan-panel-insights) .plan-skip { color:var(--ink-3) !important; }
+html body .plan-quiz-label { color:var(--ink); }
+
+/* results */
+html body .plan-block { color:var(--ink-2); border-bottom-color:var(--rule); }
+html body .plan-block strong { color:var(--ink); }
+html body .plan-block-savings { color:var(--in); }
+html body .plan-suggest-chip {
+  background:var(--card-2); border:1px solid var(--rule-strong); border-radius:4px; color:var(--ink);
+}
+html body .plan-suggest-chip:hover, html body .plan-suggest-chip:active { background:var(--rule); }
+
+/* insights panel: was white with a rainbow shimmer border */
+html body .plan-panel-insights {
+  background:var(--card) !important; overflow:hidden !important;
+  box-shadow:0 12px 32px rgba(0,0,0,.2) !important;
+}
+html body .plan-panel-insights::before { display:none !important; }
+html body .bp-header-light { border-radius:8px 8px 0 0; }
+html body .bp-close-light { color:rgba(244,239,221,.6); }
+html body .bp-body-light { background:transparent; }
+html body .plan-block-light { color:var(--ink-2); border-bottom-color:var(--rule); }
+html body .plan-block-light strong { color:var(--ink); }
+html body .plan-block-savings-light { color:var(--in); }
+html body .plan-note-light { color:var(--ink-3); }
+html body .bp-save-light { background:var(--btn); color:var(--btn-ink); }
+html body .bp-save-light:hover { background:var(--btn-hover); opacity:1; }
